@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#203653">
+<meta name="description" content="Registro personal de sueldo, adelantos y préstamos.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>Cuenta clara · Evelin</title>
+<style>
+:root{--navy:#203653;--blue:#eaf1f8;--ink:#202b3a;--muted:#667386;--line:#e3e9f0;--bg:#f4f6f9;--green:#e8f5ec;--greenink:#267044;--amber:#fff3d9;--amberink:#8b5b00;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:white;padding:22px 18px 18px;position:sticky;top:0;z-index:5}
+header .eyebrow{font-size:11px;letter-spacing:1.5px;opacity:.75;font-weight:700}header h1{font-size:23px;margin:4px 0 0}
+main{max-width:760px;margin:auto;padding:16px 14px 90px}.tabs{display:flex;gap:8px;margin:0 0 16px}.tab{border:0;border-radius:12px;padding:11px 14px;background:#e5eaf0;color:#405066;font-weight:700;flex:1}.tab.active{background:var(--navy);color:white}
+.panel,.card{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 2px 8px #20365308}
+h2{font-size:17px;margin:0 0 12px;color:var(--navy)}h3{font-size:15px;margin:0 0 8px}
+.muted{color:var(--muted);font-size:13px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.amount{font-weight:800;font-variant-numeric:tabular-nums}.big{font-size:24px;color:var(--navy)}
+.pill{font-size:11px;font-weight:750;padding:5px 9px;border-radius:30px;background:var(--amber);color:var(--amberink);white-space:nowrap}.pill.paid{background:var(--green);color:var(--greenink)}
+label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin:10px 0 5px}input,select{width:100%;padding:11px 12px;border:1px solid #d5dde7;border-radius:10px;background:white;color:var(--ink);font:inherit;min-width:0}
+button{font:inherit;cursor:pointer}.btn{border:0;border-radius:11px;padding:11px 14px;background:var(--navy);color:white;font-weight:750}.btn.secondary{background:var(--blue);color:var(--navy)}.btn.small{font-size:12px;padding:8px 10px}.btn.danger{background:#fbe9e7;color:#9b3027}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--blue);padding:13px;border-radius:12px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:20px;margin-top:3px;color:var(--navy)}
+.item{padding:12px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}.item .sub{font-size:12px;color:var(--muted);margin-top:3px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.full{grid-column:1/-1}
+.hidden{display:none!important}.empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+.notice{background:var(--amber);border-radius:12px;padding:12px;font-size:13px;color:#694b13;margin:10px 0}
+hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+details.fold{padding:0;overflow:hidden}
+details.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;cursor:pointer;color:var(--navy);font-size:17px;font-weight:800;user-select:none}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:'+';font-size:24px;line-height:1;color:var(--muted);font-weight:500}
+details.fold[open]>summary::after{content:'−'}
+.foldHint{font-size:12px;color:var(--muted);font-weight:500;margin-left:auto}
+.foldContent{padding:0 16px 16px}
+.report-line{font-size:13px;color:var(--muted)}
+footer{font-size:11px;color:var(--muted);text-align:center;padding:10px}
+@media(max-width:420px){main{padding:12px 10px 80px}.panel{padding:13px}.grid{gap:7px}.stat strong{font-size:18px}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">REGISTRO PERSONAL</div><h1>Cuenta clara · Evelin</h1></header>
+<main>
+<div class="tabs">
+<button class="tab active" id="tabAdmin" onclick="showTab('admin')">Administrar</button>
+<button class="tab" id="tabPay" onclick="showTab('pay')">Hacer pago</button>
+<button class="tab" id="tabShare" onclick="showTab('share')">Estado para compartir</button>
+</div>
+
+<section id="admin">
+<div class="panel">
+<h2>Resumen actual</h2>
+<div class="grid">
+<div class="stat"><span>Sueldo mensual vigente</span><strong id="salaryNow">$0</strong></div>
+<div class="stat"><span>Saldo de préstamos</span><strong id="loanBalance">$0</strong></div>
+<div class="stat"><span>Adelantos por descontar</span><strong id="advancePending">$0</strong></div>
+<div class="stat"><span>Cuotas pendientes</span><strong id="installmentsPending">$0</strong></div>
+</div>
+<p class="muted" style="margin-bottom:0">Los adelantos se descuentan en el mes indicado. Los préstamos se pagan según su calendario de cuotas.</p>
+</div>
+
+<div class="panel">
+<h2>Sueldo e historial</h2>
+<div id="salaryHistory"></div>
+<div class="formgrid">
+<div><label>Nuevo sueldo mensual ($)</label><input id="salaryAmount" type="number" min="0" placeholder="Ej. 650000"></div>
+<div><label>Desde cuándo rige</label><input id="salaryDate" type="date"></div>
+<div class="full"><label>Observación (opcional)</label><input id="salaryNote" placeholder="Aumento de sueldo"></div>
+</div>
+<div class="actions"><button class="btn" onclick="addSalary()">Guardar sueldo</button></div>
+<p class="muted">Puedes eliminar un registro de sueldo si fue ingresado por error. Los pagos ya registrados conservarán el sueldo histórico que se utilizó.</p>
+</div>
+
+<details class="panel fold" id="advanceSection">
+<summary><span>Adelantos</span><span class="foldHint">Movimientos y registro</span></summary>
+<div class="foldContent">
+<div id="advanceList"></div>
+<hr>
+<h3>Registrar adelanto</h3>
+<div class="formgrid">
+<div><label>Fecha de entrega</label><input id="advDate" type="date"></div>
+<div><label>Mes en que se descuenta</label><input id="advMonth" type="month"></div>
+<div><label>Monto ($)</label><input id="advAmount" type="number" min="1" placeholder="Ej. 50000"></div>
+<div><label>Concepto</label><input id="advNote" placeholder="Adelanto"></div>
+</div>
+<div class="actions"><button class="btn" onclick="addAdvance()">Agregar adelanto</button></div>
+</div>
+</details>
+
+<details class="panel fold" id="loanSection">
+<summary><span>Préstamos</span><span class="foldHint">Saldos, cuotas y registro</span></summary>
+<div class="foldContent">
+<div id="loanList"></div>
+<hr>
+<h3>Registrar préstamo</h3>
+<div class="formgrid">
+<div><label>Fecha de entrega</label><input id="loanDate" type="date"></div>
+<div><label>Monto total entregado ($)</label><input id="loanAmount" type="number" min="1" placeholder="Ej. 300000"></div>
+<div class="full"><label>Descripción</label><input id="loanNote" placeholder="Ej. Préstamo personal"></div>
+</div>
+<div class="actions"><button class="btn" onclick="addLoan()">Crear préstamo</button></div>
+<p class="muted">Después de crearlo, agrega sus cuotas en el detalle del préstamo. Si se entrega en varias partes, puedes registrar cada desembolso como un préstamo separado o crear uno con el total y detallar las fechas en la descripción.</p>
+</div>
+</details>
+
+<div class="panel">
+<h2>Historial de pagos</h2>
+<p class="muted">Consulta los pagos registrados y revierte uno si necesitas corregirlo. Al revertirlo, sus adelantos y cuotas vuelven a quedar pendientes.</p>
+<div id="paymentHistory"></div>
+</div>
+
+<div class="panel">
+<h2>Respaldo de datos</h2>
+<p class="muted">Los datos quedan guardados en este navegador y teléfono. Exporta un respaldo periódicamente, especialmente antes de cambiar de equipo o navegador.</p>
+<div class="actions">
+<button class="btn secondary" onclick="backup()">Exportar respaldo</button>
+<label class="btn secondary" style="margin:0;display:inline-flex;align-items:center">Importar respaldo<input type="file" accept="application/json" onchange="restore(event)" style="display:none"></label>
+<button class="btn danger small" onclick="resetAll()">Borrar todos los datos</button>
+</div>
+</div>
+</section>
+
+<section id="pay" class="hidden">
+<div class="panel">
+<h2>Calcular pago del mes</h2>
+<p class="muted">Selecciona el mes. Se calculará el sueldo vigente menos los adelantos y las cuotas de préstamos que correspondan a ese mes y que aún estén pendientes.</p>
+<label>Mes que vas a pagar</label><input id="payMonth" type="month" onchange="renderPayment()">
+<div class="grid" style="margin-top:14px">
+<div class="stat"><span>Sueldo del mes</span><strong id="paySalary">$0</strong></div>
+<div class="stat"><span>Total descuentos</span><strong id="payDeductions">$0</strong></div>
+</div>
+<div class="stat" style="margin-top:10px;background:#e8f5ec">
+<span>Monto a pagar</span><strong id="payNet" style="font-size:28px;color:#267044">$0</strong>
+</div>
+<div id="payDetails" style="margin-top:16px"></div>
+<div id="payWarning" class="notice hidden"></div>
+<div class="actions">
+<button class="btn" id="markMonthPaid" onclick="markMonthPaid()">Marcar pago realizado</button>
+<button class="btn secondary" onclick="renderPayment()">Actualizar cálculo</button>
+</div>
+<p class="muted">Al marcar el pago como realizado, los adelantos y cuotas pendientes de ese mes pasarán a pagados/descontados en sus respectivas pestañas. El sueldo no se modifica.</p>
+</div>
+</section>
+
+<section id="share" class="hidden">
+<div class="panel">
+<h2>Estado de cuenta para Evelin</h2>
+<p class="muted">Esta es la información que aparecerá en la imagen. Para guardar el sueldo y sus descuentos como un pago completo, registra el pago desde la pestaña Hacer pago.</p>
+<label>Fecha del estado de cuenta</label><input id="statementDate" type="date">
+<label>Mensaje opcional</label><input id="statementMessage" value="Este resumen nos ayuda a mantener las cuentas claras.">
+<label style="display:flex;align-items:center;gap:10px;margin-top:14px"><input id="includeNextMonth" type="checkbox" style="width:auto;height:auto"> Incluir resumen estimado del próximo mes en la imagen</label>
+<div class="actions">
+<button class="btn" onclick="makeImage()">Generar imagen PNG</button>
+<button class="btn secondary" onclick="shareImage()">Compartir por WhatsApp</button>
+</div>
+<div id="imagePreview" class="hidden" style="margin-top:14px">
+<img id="previewImg" alt="Vista previa del estado de cuenta" style="width:100%;border-radius:12px;border:1px solid var(--line)">
+<div class="actions"><a id="downloadPng" class="btn secondary" download="Estado_de_cuenta_Evelin.png" style="text-decoration:none">Guardar imagen</a></div>
+</div>
+<p class="muted">La imagen incluye el último pago registrado (sueldo, adelantos, cuotas, total de descuentos y total pagado), además de los adelantos y préstamos que siguen pendientes.</p>
+</div>
+</section>
+<footer>Los datos se guardan en este navegador y dispositivo; no se envían a GitHub. Exporta respaldos periódicamente.</footer>
+</main>
+
+<script>
+const KEY='cuenta-clara-evelin-v1';
+const money=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(Number(n)||0);
+const monthLabel=s=>{if(!s)return '';let [y,m]=s.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('es-CL',{month:'long',year:'numeric'});};
+const dateToday=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const monthToday=()=>dateToday().slice(0,7);
+function seed(){
+ return {
+  salaries:[],
+  advances:[
+   {id:'A-001',date:'2026-09-01',month:'2026-09',amount:30000,note:'Adelanto septiembre',paid:true,paidDate:''},
+   {id:'A-002',date:'2026-09-01',month:'2026-09',amount:50000,note:'Adelanto septiembre',paid:true,paidDate:''},
+   {id:'A-003',date:'2026-09-01',month:'2026-09',amount:30000,note:'Adelanto septiembre',paid:true,paidDate:''},
+   {id:'A-004',date:'2026-10-01',month:'2026-10',amount:100000,note:'Adelanto octubre',paid:true,paidDate:''},
+   {id:'A-005',date:'2026-11-01',month:'2026-11',amount:300000,note:'Adelanto noviembre',paid:true,paidDate:''},
+   {id:'A-006',date:'2026-12-01',month:'2026-12',amount:120000,note:'Adelanto diciembre',paid:false,paidDate:''},
+   {id:'A-007',date:'2026-12-01',month:'2026-12',amount:70000,note:'Adelanto diciembre',paid:false,paidDate:''}
+  ],
+  loans:[
+   {id:'P-001',date:'2026-08-01',amount:400000,note:'Préstamo agosto 2026'},
+   {id:'P-002',date:'2026-11-01',amount:1000000,note:'$700.000 en noviembre + $300.000 en diciembre 2026'}
+  ],
+  installments:[
+   ...[9,10,11,12].map((m,i)=>({id:'C-'+(i+1),loanId:'P-001',month:`2026-${String(m).padStart(2,'0')}`,amount:100000,paid:m<=11,paidDate:''})),
+   ...[[1,100000],[2,100000],[3,100000],[4,150000],[5,150000],[6,150000],[7,150000],[8,100000]].map(([m,a],i)=>({id:'C-'+(i+5),loanId:'P-002',month:`2027-${String(m).padStart(2,'0')}`,amount:a,paid:false,paidDate:''}))
+  ]
+ };
+}
+let data;try{data=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){data=seed()}
+if(!Array.isArray(data.payments))data.payments=[];
+(data.salaries||[]).forEach((s,i)=>{if(!s.id)s.id='S-LEGACY-'+i});
+// Migra automáticamente el calendario inicial: agosto 2027 debe ser $100.000.
+const augustInstallment=data.installments?.find(i=>i.loanId==='P-002'&&i.month==='2027-08');
+if(augustInstallment&&Number(augustInstallment.amount)===50000){augustInstallment.amount=100000;}
+localStorage.setItem(KEY,JSON.stringify(data));
+function recoverLegacyPayments(){
+ if(!Array.isArray(data.payments))data.payments=[];
+(data.salaries||[]).forEach((s,i)=>{if(!s.id)s.id='S-LEGACY-'+i});
+ if(data.payments.length)return;
+ const grouped={};
+ const add=(month,date,type,item)=>{if(!month||!date)return;let key=month;if(!grouped[key])grouped[key]={month,date,advances:[],installments:[]};if(date>grouped[key].date)grouped[key].date=date;grouped[key][type].push(item)};
+ (data.advances||[]).forEach(a=>{if(a.paid&&a.paidDate)add(a.month,a.paidDate,'advances',{id:a.id,note:a.note||'Adelanto',amount:Number(a.amount)||0})});
+ (data.installments||[]).forEach(i=>{if(i.paid&&i.paidDate){let l=data.loans.find(x=>x.id===i.loanId);add(i.month,i.paidDate,'installments',{id:i.id,loanId:i.loanId,loanNote:l?.note||'Préstamo',month:i.month,amount:Number(i.amount)||0})}});
+ Object.values(grouped).sort((a,b)=>a.month.localeCompare(b.month)).forEach(g=>{
+  const salary=salaryForMonth(g.month);if(!salary)return;
+  const advancesTotal=g.advances.reduce((v,a)=>v+a.amount,0),installmentsTotal=g.installments.reduce((v,i)=>v+i.amount,0),deductions=advancesTotal+installmentsTotal;
+  data.payments.push({id:'PAY-RECUPERADO-'+g.month,month:g.month,date:g.date,salary,advances:g.advances,installments:g.installments,advancesTotal,installmentsTotal,deductions,net:salary-deductions,source:'legacy-recovered'});
+ });
+}
+recoverLegacyPayments();localStorage.setItem(KEY,JSON.stringify(data));
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function showTab(which){['admin','pay','share'].forEach(k=>document.getElementById(k).classList.toggle('hidden',which!==k));document.getElementById('tabAdmin').classList.toggle('active',which==='admin');document.getElementById('tabPay').classList.toggle('active',which==='pay');document.getElementById('tabShare').classList.toggle('active',which==='share');if(which==='pay')renderPayment();}
+function nextId(prefix,arr){return prefix+'-'+String(arr.length+1).padStart(3,'0')}
+function salaryAtNow(){return [...data.salaries].sort((a,b)=>a.date.localeCompare(b.date)).filter(x=>x.date<=dateToday()).slice(-1)[0]?.amount||0}
+function loanPaid(l){return data.installments.filter(x=>x.loanId===l.id&&x.paid).reduce((s,x)=>s+x.amount,0)}
+function loanPending(l){return data.installments.filter(x=>x.loanId===l.id&&!x.paid).reduce((s,x)=>s+x.amount,0)}
+function loanBalance(l){return Math.max(0,l.amount-loanPaid(l))}
+function render(){
+ document.getElementById('salaryNow').textContent=money(salaryAtNow());
+ document.getElementById('loanBalance').textContent=money(data.loans.reduce((s,l)=>s+loanBalance(l),0));
+ document.getElementById('advancePending').textContent=money(data.advances.filter(a=>!a.paid).reduce((s,a)=>s+a.amount,0));
+ document.getElementById('installmentsPending').textContent=money(data.installments.filter(i=>!i.paid).reduce((s,i)=>s+i.amount,0));
+ document.getElementById('salaryHistory').innerHTML=data.salaries.length? [...data.salaries].sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<div class="item"><div class="row"><div><b>${money(s.amount)}</b><div class="sub">Desde ${fmtDate(s.date)} ${esc(s.note||'')}</div></div><span class="pill paid">Registrado</span></div><div class="actions"><button class="btn small danger" onclick="deleteSalary('${s.id}')">Eliminar subida de sueldo</button></div></div>`).join(''):'<div class="empty">Aún no has ingresado el sueldo.</div>';
+ document.getElementById('paymentHistory').innerHTML=(data.payments||[]).length?[...data.payments].sort((a,b)=>b.month.localeCompare(a.month)).map(p=>`<div class="item"><div class="row"><div><b>${monthLabel(p.month)}</b><div class="sub">Registrado el ${fmtDate(p.date)}</div></div><b>${money(p.net)}</b></div><div class="sub">Sueldo ${money(p.salary)} − descuentos ${money(p.deductions)}</div><div class="actions"><button class="btn small secondary" onclick="viewPayment('${p.id}')">Ver detalle</button><button class="btn small danger" onclick="revertPayment('${p.id}')">Corregir / revertir</button></div></div>`).join(''):'<div class="empty">Aún no hay pagos registrados.</div>';
+ document.getElementById('advanceList').innerHTML=data.advances.length?[...data.advances].sort((a,b)=>b.month.localeCompare(a.month)).map(a=>`<div class="item"><div class="row"><div><b>${money(a.amount)}</b><div class="sub">${esc(a.note||'Adelanto')} · descuento: ${monthLabel(a.month)}</div></div><span class="pill ${a.paid?'paid':''}">${a.paid?'Descontado':'Pendiente'}</span></div><div class="actions"><button class="btn small secondary" onclick="toggleAdvance('${a.id}')">${a.paid?'Marcar pendiente':'Marcar descontado'}</button><button class="btn small danger" onclick="deleteAdvance('${a.id}')">Eliminar</button></div></div>`).join(''):'<div class="empty">No hay adelantos registrados.</div>';
+ document.getElementById('loanList').innerHTML=data.loans.length?data.loans.map(l=>{let ins=data.installments.filter(i=>i.loanId===l.id).sort((a,b)=>a.month.localeCompare(b.month));return `<div class="item"><div class="row"><div><b>${esc(l.id)} · ${esc(l.note)}</b><div class="sub">Entregado: ${money(l.amount)} · Saldo: <b>${money(loanBalance(l))}</b></div><div class="sub" style="color:${ins.reduce((s,i)=>s+Number(i.amount||0),0)>Number(l.amount)?'#a33':'#667386'}">Cuotas programadas: ${money(ins.reduce((s,i)=>s+Number(i.amount||0),0))} de ${money(l.amount)}${ins.reduce((s,i)=>s+Number(i.amount||0),0)>Number(l.amount)?' · EXCEDE EL PRÉSTAMO':''}</div></div><span class="pill ${loanBalance(l)===0?'paid':''}">${loanBalance(l)===0?'Pagado':'Activo'}</span></div><div class="sub" style="margin:8px 0 4px">Cuotas</div>${ins.map(i=>`<div class="row" style="padding:6px 0"><div style="font-size:13px">${monthLabel(i.month)} · ${money(i.amount)}</div><span class="pill ${i.paid?'paid':''}">${i.paid?'Pagada':'Pendiente'}</span></div><div class="actions" style="margin:0 0 5px"><button class="btn small secondary" onclick="toggleInstallment('${i.id}')">${i.paid?'Revertir pago':'Marcar pagada'}</button></div>`).join('')||'<div class="muted">Sin cuotas todavía.</div>'}<div class="actions"><button class="btn small" onclick="addInstallment('${l.id}')">Agregar cuota</button><button class="btn small danger" onclick="deleteLoan('${l.id}')">Eliminar préstamo</button></div></div>`}).join(''):'<div class="empty">No hay préstamos registrados.</div>';
+}
+function salaryForMonth(month){
+ const applicable=[...data.salaries].filter(s=>s.date&&s.date.slice(0,7)<=month).sort((a,b)=>a.date.localeCompare(b.date));
+ return applicable.length?Number(applicable[applicable.length-1].amount)||0:0;
+}
+function monthAdvances(month){return data.advances.filter(a=>a.month===month&&!a.paid)}
+function monthInstallments(month){return data.installments.filter(i=>i.month===month&&!i.paid)}
+function renderPayment(){
+ const month=document.getElementById('payMonth').value||monthToday();
+ const salary=salaryForMonth(month),adv=monthAdvances(month),ins=monthInstallments(month);
+ const advTotal=adv.reduce((s,a)=>s+Number(a.amount||0),0),insTotal=ins.reduce((s,i)=>s+Number(i.amount||0),0);
+ const deductions=advTotal+insTotal,net=salary-deductions;
+ const alreadyPaid=(data.payments||[]).some(p=>p.month===month);
+ document.getElementById('paySalary').textContent=money(salary);
+ document.getElementById('payDeductions').textContent=money(deductions);
+ document.getElementById('payNet').textContent=money(net);
+ let html='<h3>Descuentos del mes</h3>';
+ html+=`<div class="item row"><div><b>Adelantos</b><div class="sub">${adv.length?adv.map(a=>esc(a.note||'Adelanto')).join(' · '):'No hay adelantos pendientes'}</div></div><span class="amount">${money(advTotal)}</span></div>`;
+ html+=`<div class="item row"><div><b>Cuotas de préstamos</b><div class="sub">${ins.length?ins.map(i=>{let l=data.loans.find(x=>x.id===i.loanId);return `${esc(l?.id||i.loanId)} · ${esc(l?.note||'Préstamo')}`}).join(' · '):'No hay cuotas pendientes'}</div></div><span class="amount">${money(insTotal)}</span></div>`;
+ if(adv.length){html+='<h3 style="margin-top:16px">Detalle de adelantos</h3>';adv.forEach(a=>html+=`<div class="item row"><div><b>${esc(a.note||'Adelanto')}</b><div class="sub">${monthLabel(a.month)}</div></div><span class="amount">${money(a.amount)}</span></div>`)}
+ if(ins.length){html+='<h3 style="margin-top:16px">Detalle de cuotas</h3>';ins.forEach(i=>{let l=data.loans.find(x=>x.id===i.loanId);html+=`<div class="item row"><div><b>${esc(l?.id||i.loanId)} · ${esc(l?.note||'Préstamo')}</b><div class="sub">Cuota de ${monthLabel(i.month)}</div></div><span class="amount">${money(i.amount)}</span></div>`})}
+ document.getElementById('payDetails').innerHTML=html;
+ const warning=document.getElementById('payWarning');
+ if(alreadyPaid){warning.textContent='Este mes ya tiene un pago registrado. Para evitar duplicar el sueldo en el historial, no se puede registrar un segundo pago del mismo mes.';warning.classList.remove('hidden')}
+ else if(!salary){warning.textContent='No hay un sueldo registrado que esté vigente para este mes. Ingresa el sueldo en la pestaña Administrar para calcular y registrar el pago.';warning.classList.remove('hidden')}
+ else if(net<0){warning.textContent='Atención: los descuentos superan el sueldo del mes. Revisa los montos antes de registrar el pago.';warning.classList.remove('hidden')}
+ else warning.classList.add('hidden');
+ const button=document.getElementById('markMonthPaid');
+ button.disabled=!salary||alreadyPaid;button.style.opacity=button.disabled?'.5':'1';
+ button.textContent=alreadyPaid?'Pago de este mes ya registrado':!salary?'Ingresa el sueldo para registrar el pago':'Marcar pago realizado';
+}
+function markMonthPaid(){
+ const month=document.getElementById('payMonth').value||monthToday();
+ const salary=salaryForMonth(month),adv=monthAdvances(month),ins=monthInstallments(month);
+ if(!salary){alert('Primero registra el sueldo vigente de este mes.');return}
+ if((data.payments||[]).some(p=>p.month===month)){alert('Ya existe un pago registrado para este mes.');return}
+ const advances=adv.map(a=>({id:a.id,note:a.note||'Adelanto',amount:Number(a.amount)||0}));
+ const installments=ins.map(i=>{let l=data.loans.find(x=>x.id===i.loanId);return{id:i.id,loanId:i.loanId,loanNote:l?.note||'Préstamo',month:i.month,amount:Number(i.amount)||0}});
+ const advancesTotal=advances.reduce((s,a)=>s+a.amount,0),installmentsTotal=installments.reduce((s,i)=>s+i.amount,0);
+ const deductions=advancesTotal+installmentsTotal,net=salary-deductions;
+ let message=`¿Confirmas que realizaste el pago de ${monthLabel(month)}?\n\nSueldo: ${money(salary)}\nAdelantos: -${money(advancesTotal)}\nCuotas de préstamos: -${money(installmentsTotal)}\nTotal descuentos: ${money(deductions)}\n\nTOTAL PAGADO: ${money(net)}`;
+ if(net<0)message+='\n\nATENCIÓN: el monto a pagar queda negativo. Confirma solo si verificaste los descuentos.';
+ if(!confirm(message))return;
+ const payment={id:'PAY-'+month+'-'+String(Date.now()).slice(-5),month,date:dateToday(),salary,advances,installments,advancesTotal,installmentsTotal,deductions,net};
+ data.payments=data.payments||[];data.payments.push(payment);
+ adv.forEach(a=>{a.paid=true;a.paidDate=dateToday()});ins.forEach(i=>{i.paid=true;i.paidDate=dateToday()});
+ save();renderPayment();alert('Pago registrado. El sueldo y sus descuentos quedaron guardados para el próximo reporte.');
+}
+function fmtDate(s){if(!s)return '';let [y,m,d]=s.split('-');return `${d}/${m}/${y}`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addSalary(){let amount=+salaryAmount.value,date=salaryDate.value;if(!amount||!date)return alert('Ingresa el sueldo y la fecha desde la que rige.');data.salaries.push({id:'S-'+Date.now(),amount,date,note:salaryNote.value});recoverLegacyPayments();salaryAmount.value='';salaryNote.value='';save()}
+function deleteSalary(id){let s=data.salaries.find(x=>x.id===id);if(!s)return;if(!confirm(`¿Eliminar el sueldo de ${money(s.amount)} vigente desde ${fmtDate(s.date)}? Los pagos ya registrados conservarán su sueldo histórico.`))return;data.salaries=data.salaries.filter(x=>x.id!==id);save()}
+function viewPayment(id){let p=data.payments.find(x=>x.id===id);if(!p)return;alert(`${monthLabel(p.month)}\nSueldo: ${money(p.salary)}\nAdelantos: -${money(p.advancesTotal)}\nCuotas: -${money(p.installmentsTotal)}\nDescuentos: -${money(p.deductions)}\nTOTAL PAGADO: ${money(p.net)}`)}
+function revertPayment(id){let p=data.payments.find(x=>x.id===id);if(!p)return;if(!confirm(`¿Revertir el pago de ${monthLabel(p.month)}? Sus adelantos y cuotas volverán a quedar pendientes y podrás registrar el pago corregido.`))return;(p.advances||[]).forEach(a=>{let x=data.advances.find(z=>z.id===a.id);if(x){x.paid=false;x.paidDate=''}});(p.installments||[]).forEach(i=>{let x=data.installments.find(z=>z.id===i.id);if(x){x.paid=false;x.paidDate=''}});data.payments=data.payments.filter(x=>x.id!==id);save();renderPayment();alert('Pago revertido. Ya puedes corregir los movimientos y registrarlo nuevamente.')} 
+function addAdvance(){let amount=+advAmount.value,date=advDate.value,month=advMonth.value;if(!amount||!date||!month)return alert('Completa fecha, mes de descuento y monto.');data.advances.push({id:nextId('A',data.advances),date,month,amount,note:advNote.value||'Adelanto',paid:false,paidDate:''});advAmount.value='';advNote.value='';save()}
+function addLoan(){let amount=+loanAmount.value,date=loanDate.value;if(!amount||!date)return alert('Completa fecha y monto del préstamo.');let id='P-'+String(Date.now()).slice(-6);data.loans.push({id,date,amount,note:loanNote.value||'Préstamo'});loanAmount.value='';loanNote.value='';save();alert('Préstamo creado. Ahora agrega sus cuotas con el botón correspondiente.')}
+function addInstallment(lid){let month=prompt('Mes de descuento (AAAA-MM):',monthToday());if(!month||!/^\d{4}-\d{2}$/.test(month))return;let amount=Number(prompt('Monto de la cuota ($):','100000'));if(!amount||amount<1)return;data.installments.push({id:'C-'+Date.now(),loanId:lid,month,amount,paid:false,paidDate:''});save()}
+function toggleAdvance(id){let a=data.advances.find(x=>x.id===id);a.paid=!a.paid;a.paidDate=a.paid?dateToday():'';save()}
+function toggleInstallment(id){let i=data.installments.find(x=>x.id===id);i.paid=!i.paid;i.paidDate=i.paid?dateToday():'';save()}
+function deleteAdvance(id){if(confirm('¿Eliminar este adelanto?')){data.advances=data.advances.filter(x=>x.id!==id);save()}}
+function deleteLoan(id){if(confirm('¿Eliminar el préstamo y todas sus cuotas?')){data.loans=data.loans.filter(x=>x.id!==id);data.installments=data.installments.filter(x=>x.loanId!==id);save()}}
+function backup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});downloadBlob(blob,'Respaldo_Cuenta_Evelin.json')}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.salaries||!d.advances||!d.loans||!d.installments)throw 0;if(!Array.isArray(d.payments))d.payments=[];if(confirm('Esto reemplazará los datos actuales. ¿Continuar?')){data=d;recoverLegacyPayments();save();renderPayment();alert('Respaldo importado.')}}catch(x){alert('El archivo no parece ser un respaldo válido.')}};r.readAsText(f);e.target.value=''}
+function resetAll(){if(confirm('¿Seguro que quieres borrar todos los datos de esta aplicación? Exporta un respaldo antes.')){data={salaries:[],advances:[],loans:[],installments:[]};save()}}
+function downloadBlob(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+function drawStatement(){
+ const W=1080,pad=64;let y=0;
+ const activeAdv=data.advances.filter(a=>!a.paid).sort((a,b)=>a.month.localeCompare(b.month));
+ const activeLoans=data.loans.map(l=>({...l,ins:data.installments.filter(i=>i.loanId===l.id).sort((a,b)=>a.month.localeCompare(b.month)),paid:loanPaid(l),balance:loanBalance(l)})).filter(l=>l.balance>0);
+ const titleDate=document.getElementById('statementDate').value||dateToday();
+ const lastPayment=[...(data.payments||[])].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.month||'').localeCompare(String(a.month||'')))[0]||null;
+ const paymentItemCount=lastPayment?(lastPayment.advances||[]).length+(lastPayment.installments||[]).length:0;
+ let height=270+(lastPayment?350+paymentItemCount*36:100)+(activeAdv.length?100+activeAdv.length*62:80)+activeLoans.reduce((s,l)=>s+210+l.ins.length*48,0)+190+(document.getElementById('includeNextMonth')?.checked?360:0);
+ height=Math.max(1400,height);
+ const c=document.createElement('canvas');c.width=W;c.height=height;const x=c.getContext('2d');
+ const round=(xx,yy,ww,hh,rr,fill,stroke)=>{x.beginPath();x.roundRect(xx,yy,ww,hh,rr);x.fillStyle=fill;x.fill();if(stroke){x.strokeStyle=stroke;x.lineWidth=2;x.stroke()}};
+ const txt=(t,xx,yy,size=24,color='#243247',bold=false)=>{x.font=`${bold?'700':'400'} ${size}px Arial`;x.fillStyle=color;x.fillText(String(t),xx,yy)};
+ const right=(t,xx,yy,size=24,color='#243247',bold=true)=>{x.font=`${bold?'700':'400'} ${size}px Arial`;x.fillStyle=color;x.textAlign='right';x.fillText(String(t),xx,yy);x.textAlign='left'};
+ const line=(label,value,yy,color='#243247',bold=false)=>{txt(label,74,yy,19,color,bold);right(value,W-74,yy,20,color,bold)};
+ x.fillStyle='#f3f6f9';x.fillRect(0,0,W,height);
+ round(42,36,W-84,170,24,'#203653');
+ txt('ESTADO DE CUENTA',78,82,24,'#c8d7eb',true);txt('Evelin',78,139,48,'#ffffff',true);
+ txt('Actualizado al '+fmtDate(titleDate),78,178,19,'#e2eaf5');
+ y=240;
+ if(lastPayment){
+  const advs=lastPayment.advances||[],insts=lastPayment.installments||[];
+  const ph=320+(advs.length+insts.length)*36;
+  round(42,y,W-84,ph,20,'#ffffff','#e3e9f0');
+  txt('ÚLTIMO PAGO REGISTRADO',74,y+38,19,'#203653',true);
+  txt(monthLabel(lastPayment.month)+' · registrado el '+fmtDate(lastPayment.date),74,y+68,17,'#667386');
+  if(lastPayment.source==='legacy-recovered')txt('Recuperado de movimientos anteriores',74,y+91,14,'#8b5b00',false);
+  let yy=y+(lastPayment.source==='legacy-recovered'?130:108);
+  line('Sueldo del mes',money(lastPayment.salary),yy,'#243247',false);yy+=38;
+  txt('Adelantos descontados',74,yy,18,'#8b5b00',true);right('-'+money(lastPayment.advancesTotal||0),W-74,yy,19,'#8b5b00',true);yy+=31;
+  if(advs.length){advs.forEach(a=>{txt('· '+(a.note||'Adelanto'),92,yy,16,'#667386');right('-'+money(a.amount),W-74,yy,17,'#667386',false);yy+=34})}
+  else {txt('· Sin adelantos',92,yy,16,'#667386');yy+=34}
+  txt('Cuotas de préstamos',74,yy,18,'#8b5b00',true);right('-'+money(lastPayment.installmentsTotal||0),W-74,yy,19,'#8b5b00',true);yy+=31;
+  if(insts.length){insts.forEach(i=>{txt('· '+(i.loanId||'Préstamo')+' · '+monthLabel(i.month||lastPayment.month),92,yy,16,'#667386');right('-'+money(i.amount),W-74,yy,17,'#667386',false);yy+=34})}
+  else {txt('· Sin cuotas',92,yy,16,'#667386');yy+=34}
+  x.strokeStyle='#e3e9f0';x.lineWidth=2;x.beginPath();x.moveTo(74,yy+1);x.lineTo(W-74,yy+1);x.stroke();yy+=39;
+  line('TOTAL DESCUENTOS','-'+money(lastPayment.deductions||0),yy,'#203653',true);yy+=44;
+  txt('TOTAL PAGADO',74,yy,22,'#267044',true);right(money(lastPayment.net),W-74,yy,28,'#267044',true);
+  y+=ph+24;
+ }else{
+  round(42,y,W-84,90,20,'#ffffff','#e3e9f0');
+  txt('Último pago',74,y+36,20,'#203653',true);
+  txt('Aún no hay pagos registrados desde esta versión.',74,y+68,17,'#667386');
+  y+=112;
+ }
+ round(42,y,W-84,110,20,'#ffffff','#e3e9f0');
+ txt('Sueldo mensual vigente',74,y+42,22,'#667386');
+ right(money(salaryAtNow()),W-74,y+48,28,'#203653',true);
+ y+=132;
+ txt('ESTADO ACTUAL',74,y+4,19,'#203653',true);y+=28;
+ txt('1. ADELANTOS POR DESCONTAR',74,y+4,17,'#8b5b00',true);y+=24;
+ let advH=Math.max(110,activeAdv.length*62+75);
+ round(42,y,W-84,advH,20,'#ffffff','#e3e9f0');
+ txt('Adelantos pendientes',74,y+40,26,'#203653',true);
+ if(!activeAdv.length)txt('No hay adelantos pendientes.',74,y+82,19,'#667386');
+ else activeAdv.forEach((a,i)=>{let yy=y+82+i*62;txt(`${a.note} · ${monthLabel(a.month)}`,74,yy,20);right(money(a.amount),W-74,yy,22,'#243247',true)});
+ let totalAdv=activeAdv.reduce((s,a)=>s+a.amount,0);
+ right('Total: '+money(totalAdv),W-74,y+Math.max(86,activeAdv.length*62+52),22,'#8b5b00',true);
+ y+=Math.max(130,activeAdv.length*62+95);
+ txt('2. PRÉSTAMOS ACTIVOS',60,y+4,17,'#203653',true);y+=24;
+ if(!activeLoans.length){round(42,y,W-84,90,18,'#ffffff','#e3e9f0');txt('No hay préstamos pendientes.',74,y+52,20,'#667386');y+=110}
+ activeLoans.forEach((l,idx)=>{
+  let h=235+l.ins.length*45;
+  round(42,y,W-84,h,20,'#ffffff','#e3e9f0');
+  txt(l.id+' · '+l.note,74,y+40,22,'#203653',true);
+  txt('Monto entregado',74,y+80,18,'#667386');right(money(l.amount),W-74,y+80,20);
+  txt('Cuotas pagadas',74,y+115,18,'#667386');right(money(l.paid),W-74,y+115,20);
+  let yy=y+153;
+  let pend=l.ins.filter(i=>!i.paid);
+  if(pend.length){txt('Cuotas pendientes',74,yy,18,'#203653',true);yy+=36;pend.forEach(i=>{txt(monthLabel(i.month),88,yy,18,'#667386');right(money(i.amount),W-74,yy,19);yy+=43})}
+  else txt('Sin cuotas pendientes',74,yy,18,'#267044',true);
+  x.strokeStyle='#e3e9f0';x.beginPath();x.moveTo(74,y+h-54);x.lineTo(W-74,y+h-54);x.stroke();
+  txt('Saldo pendiente',74,y+h-22,20,'#203653',true);right(money(l.balance),W-74,y+h-22,23,'#203653',true);
+  y+=h+18;
+ });
+ round(42,y,W-84,116,20,'#eaf1f8');
+ txt('SALDO TOTAL DE PRÉSTAMOS',74,y+43,18,'#203653',true);
+ right(money(activeLoans.reduce((s,l)=>s+l.balance,0)),W-74,y+83,32,'#203653',true);
+ y+=142;
+ if(document.getElementById('includeNextMonth')?.checked){let d=new Date(titleDate+'T12:00:00');d.setMonth(d.getMonth()+1);let next=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;let ns=salaryForMonth(next),na=data.advances.filter(a=>a.month===next&&!a.paid),ni=data.installments.filter(i=>i.month===next&&!i.paid);let at=na.reduce((s,a)=>s+Number(a.amount||0),0),it=ni.reduce((s,i)=>s+Number(i.amount||0),0),dt=at+it;round(42,y,W-84,220,20,'#ffffff','#e3e9f0');txt('PRÓXIMO MES · ESTIMACIÓN',74,y+40,19,'#203653',true);txt(monthLabel(next),74,y+72,18,'#667386');line('Sueldo estimado',money(ns),y+112);line('Adelantos previstos','-'+money(at),y+148,'#8b5b00');line('Cuotas previstas','-'+money(it),y+184,'#8b5b00');y+=244;round(42,y,W-84,80,18,'#eaf1f8');txt('PAGO NETO ESTIMADO',74,y+48,19,'#203653',true);right(money(ns-dt),W-74,y+50,26,'#203653',true);y+=104;}
+ if(document.getElementById('statementMessage').value.trim()){txt(document.getElementById('statementMessage').value.trim(),60,y+10,18,'#667386');y+=48}
+ txt('Resumen para mantener las cuentas claras.',60,y+16,15,'#667386');
+ return c;
+}
+let latestCanvas=null;
+function makeImage(){latestCanvas=drawStatement();let url=latestCanvas.toDataURL('image/png');document.getElementById('previewImg').src=url;document.getElementById('downloadPng').href=url;document.getElementById('imagePreview').classList.remove('hidden')}
+async function shareImage(){makeImage();latestCanvas.toBlob(async blob=>{let file=new File([blob],'Estado_de_cuenta_Evelin.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Estado de cuenta - Evelin'})}catch(e){}}else{downloadBlob(blob,file.name);alert('La imagen se descargó. Ahora puedes adjuntarla en WhatsApp.')}},'image/png')}
+document.getElementById('salaryDate').value=dateToday();
+document.getElementById('advDate').value=dateToday();document.getElementById('advMonth').value=monthToday();
+document.getElementById('loanDate').value=dateToday();document.getElementById('statementDate').value=dateToday();document.getElementById('payMonth').value=monthToday();
+render();renderPayment();
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('No se pudo registrar el modo sin conexión:',err)));
+}
+</script>
+</body></html>
